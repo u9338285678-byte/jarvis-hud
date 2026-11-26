@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061326">
+<meta name="description" content="Dein persönliches JARVIS HUD">
+<title>J.A.R.V.I.S. HUD 2.0</title>
+<style>
+:root{color-scheme:dark;--cyan:#56cfff;--blue:#168bd0;--muted:#83a9c8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#0c3152 0,#061326 48%,#020711 100%);color:#e8f7ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:650px;margin:auto;padding:22px 16px 38px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #17496b;padding:8px 2px 16px}
+h1{font-size:25px;letter-spacing:4px;color:var(--cyan);margin:0;text-shadow:0 0 18px #168bd0}
+.kicker,.small{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.pill{border:1px solid #17618a;border-radius:30px;padding:6px 10px;font-size:11px;color:var(--cyan)}
+.clock{text-align:center;margin:20px 0 4px;font-size:30px;letter-spacing:3px;color:#d8f4ff}
+.date{text-align:center;color:var(--muted);font-size:12px}
+.core-wrap{display:grid;place-items:center;padding:16px 0 8px}
+.core{width:min(66vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#1a80b7 0,#0b3151 30%,#06182c 58%,transparent 60%);border:2px solid #4cc7ff;box-shadow:0 0 22px #168bd0, inset 0 0 30px #168bd055}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:9px;border:1px dashed #50caff;animation:spin 24s linear infinite}
+.core:after{inset:25px;border:1px solid #1a76a9;border-left-color:transparent;border-right-color:transparent;animation-direction:reverse;animation-duration:12s}
+.core span{font-size:12px;letter-spacing:4px;color:#d7f5ff;text-shadow:0 0 10px #4bcaff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{text-align:center;color:var(--cyan);font-size:12px;letter-spacing:2px;margin:8px 0 18px}
+.panel{background:#071b30cc;border:1px solid #16486b;border-radius:15px;padding:15px;margin:13px 0;box-shadow:0 8px 30px #0003}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h2{font-size:13px;letter-spacing:2px;color:var(--cyan);margin:0 0 12px}
+button{background:#0c3b60;border:1px solid #299bd2;color:#e9f8ff;border-radius:11px;padding:12px 14px;font-size:14px;font-weight:600}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(110deg,#0878b8,#164b88);box-shadow:0 0 18px #168bd044}
+button.secondary{background:#091c30;border-color:#28516e}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+input{width:100%;background:#03101e;border:1px solid #24516f;border-radius:10px;padding:13px;color:white;font-size:15px;min-width:0}
+.chat{min-height:72px;max-height:190px;overflow:auto;color:#c7e8fa;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.module{padding:10px 0;border-top:1px solid #123650;font-size:14px;color:#d8efff}
+.module:first-of-type{border:0}.tag{font-size:11px;color:#68d8aa}
+footer{text-align:center;color:#557d9c;font-size:10px;letter-spacing:1.5px;margin-top:20px}
+@media(min-width:500px){main{padding-top:30px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>J.A.R.V.I.S.</h1><div class="kicker">PERSONAL AI INTERFACE · 2.0</div></div><div class="pill" id="online">STANDBY</div></header>
+<div class="clock" id="clock">--:--:--</div><div class="date" id="date">SYSTEM TIME</div>
+<div class="core-wrap"><div class="core"><span>AI CORE</span></div></div>
+<div class="status" id="status">SYSTEM STANDBY</div>
+<section class="panel">
+<h2>VOICE INTERFACE</h2>
+<div class="controls">
+<button class="primary" id="listen">🎙 Sprechen</button>
+<button class="secondary" id="speak">🔊 Stimme testen</button>
+</div>
+<p class="small">SPRACHEINGABE · ANTWORTAUSGABE</p>
+<div class="chat" id="reply">JARVIS ist bereit. Tippe auf „Sprechen“ oder schreibe eine Nachricht.</div>
+<div class="row" style="margin-top:10px">
+<input id="message" placeholder="Nachricht an JARVIS…" autocomplete="off">
+<button id="send">Senden</button>
+</div>
+</section>
+<section class="panel">
+<h2>SYSTEM MODULES</h2>
+<div class="module row"><span>KI-Kern / Gespräch</span><span class="tag">BEREIT</span></div>
+<div class="module row"><span>Sprachsystem</span><span class="tag" id="voiceState">BEREIT</span></div>
+<div class="module row"><span>Smart Home</span><span class="small">NICHT VERBUNDEN</span></div>
+<div class="module row"><span>Kamera</span><span class="small">NICHT VERBUNDEN</span></div>
+</section>
+<footer>J.A.R.V.I.S. HUD · ANDROID EDITION · PROTOTYPE</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('de-DE');$('date').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});}
+tick();setInterval(tick,1000);
+function answer(text){
+ const q=text.toLowerCase();let a;
+ if(/hallo|hi|hey|guten tag/.test(q))a='Guten Tag, Sir. JARVIS ist bereit. Was kann ich für Sie tun?';
+ else if(/uhrzeit|wie spät/.test(q))a='Es ist '+new Date().toLocaleTimeString('de-DE')+', Sir.';
+ else if(/datum|welcher tag/.test(q))a='Heute ist '+new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
+ else if(/wer bist|dein name/.test(q))a='Ich bin JARVIS, Ihr persönlicher digitaler Assistent. Diese Version ist ein lokaler Prototyp.';
+ else if(/hilfe|was kannst/.test(q))a='Ich kann einfache Begrüßungen beantworten, Uhrzeit und Datum nennen und meine Antworten vorlesen. Für echte KI-Funktionen können wir später eine sichere KI-Verbindung ergänzen.';
+ else a='Verstanden, Sir. Diese Demo hat noch keine Verbindung zu einem Online-KI-Modell. Wir können diese Funktion als nächsten Schritt ergänzen.';
+ $('reply').textContent='DU: '+text+'\n\nJARVIS: '+a; $('status').textContent='ASSISTANT RESPONSE';speak(a);
+}
+function speak(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.94;speechSynthesis.speak(u);}
+$('send').onclick=()=>{let v=$('message').value.trim();if(v){$('message').value='';answer(v)}};
+$('message').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+$('speak').onclick=()=>speak('JARVIS Sprachsystem bereit, Sir. Schön, dass Sie da sind.');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('listen').onclick=()=>{
+ if(!SR){$('reply').textContent='Spracherkennung wird in diesem Browser nicht unterstützt. Bitte nutze das Texteingabefeld.';return}
+ const r=new SR();r.lang='de-DE';r.interimResults=false;
+ $('status').textContent='ICH HÖRE ZU…';$('voiceState').textContent='AKTIV';
+ r.onresult=e=>answer(e.results[0][0].transcript);
+ r.onerror=()=>{$('status').textContent='SPRACHEINGABE NICHT VERFÜGBAR';$('voiceState').textContent='BEREIT'};
+ r.onend=()=>{$('voiceState').textContent='BEREIT'};
+ r.start();
+};
+</script>
+</body></html>
